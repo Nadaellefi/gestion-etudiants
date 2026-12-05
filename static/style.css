@@ -1,0 +1,22 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
+header { background: #0b5ed7; color: white; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 1.3rem; }
+nav a { color: white; margin-left: 16px; text-decoration: none; }
+main { max-width: 950px; margin: 24px auto; padding: 0 16px; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+th { background: #e9eef7; }
+.form { display: flex; flex-direction: column; max-width: 400px; background: white; padding: 20px; border-radius: 8px; }
+.form label { margin-top: 10px; font-weight: bold; }
+.form input { padding: 8px; margin-top: 4px; }
+button { margin-top: 14px; padding: 8px 14px; background: #0b5ed7; color: white; border: none; border-radius: 4px; cursor: pointer; }
+button.danger { background: #c62828; margin-top: 0; }
+.message { background: #e7f4e4; border-left: 4px solid #2e7d32; padding: 10px; }
+.carte { background: white; padding: 16px; border-radius: 8px; text-align: center; max-width: 220px; margin-bottom: 20px; }
+.grand-nombre { font-size: 3rem; font-weight: bold; margin: 0; color: #0b5ed7; }
+.barre { background: #0b5ed7; height: 14px; border-radius: 3px; min-width: 4px; }
+td.cellule-barre { width: 40%; }
+h3 { margin-top: 28px; }
+.fiche { max-width: 500px; }
+.fiche th { width: 40%; }
+.statut { background: #e7f4e4; color: #2e7d32; padding: 3px 10px; border-radius: 12px; font-weight: bold; }
