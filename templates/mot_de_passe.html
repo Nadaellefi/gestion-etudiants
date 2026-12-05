@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>Changer mon mot de passe</h2>
+<form method="post" class="form">
+  <label>Ancien mot de passe</label>
+  <input type="password" name="ancien" required>
+  <label>Nouveau mot de passe (6 caracteres minimum)</label>
+  <input type="password" name="nouveau" required>
+  <label>Confirmer le nouveau mot de passe</label>
+  <input type="password" name="confirmation" required>
+  <button type="submit">Enregistrer</button>
+  <a href="{{ url_for('mon_inscription') }}">Annuler</a>
+</form>
+{% endblock %}

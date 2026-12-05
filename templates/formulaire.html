@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>{{ 'Modifier' if etudiant else 'Ajouter' }} un etudiant</h2>
+<form method="post" class="form">
+  <label>Numero</label>
+  <input type="text" name="numero" value="{{ etudiant['numero'] if etudiant else '' }}" {{ 'readonly' if etudiant else 'required' }}>
+  <label>Nom</label>
+  <input type="text" name="nom" value="{{ etudiant['nom'] if etudiant else '' }}" required>
+  <label>Prenom</label>
+  <input type="text" name="prenom" value="{{ etudiant['prenom'] if etudiant else '' }}" required>
+  <label>Email</label>
+  <input type="email" name="email" value="{{ etudiant['email'] if etudiant else '' }}" required>
+  <label>Filiere</label>
+  <input type="text" name="filiere" value="{{ etudiant['filiere'] if etudiant else '' }}" required>
+  <label>Niveau</label>
+  <input type="text" name="niveau" value="{{ etudiant['niveau'] if etudiant else '' }}" required>
+  <button type="submit">Enregistrer</button>
+  <a href="{{ url_for('liste') }}">Annuler</a>
+</form>
+{% endblock %}

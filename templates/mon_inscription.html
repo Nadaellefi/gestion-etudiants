@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>Mon inscription</h2>
+<table class="fiche">
+  <tr><th>Numero</th><td>{{ etu['numero'] }}</td></tr>
+  <tr><th>Nom</th><td>{{ etu['nom'] }}</td></tr>
+  <tr><th>Prenom</th><td>{{ etu['prenom'] }}</td></tr>
+  <tr><th>Email</th><td>{{ etu['email'] }}</td></tr>
+  <tr><th>Filiere</th><td>{{ etu['filiere'] }}</td></tr>
+  <tr><th>Niveau</th><td>{{ etu['niveau'] }}</td></tr>
+  <tr><th>Date d'inscription</th><td>{{ etu['date_inscription'] }}</td></tr>
+  <tr><th>Statut</th><td><span class="statut">{{ etu['statut'] }}</span></td></tr>
+</table>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion des etudiants</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Gestion des etudiants</h1>
+  {% if session.get('role') == 'admin' %}
+  <nav>
+    <a href="{{ url_for('liste') }}">Liste</a>
+    <a href="{{ url_for('ajouter') }}">Ajouter</a>
+    <a href="{{ url_for('statistiques') }}">Statistiques</a>
+    <a href="{{ url_for('logout') }}">Deconnexion</a>
+  </nav>
+  {% elif session.get('role') == 'etudiant' %}
+  <nav>
+    <a href="{{ url_for('mon_inscription') }}">Mon inscription</a>
+    <a href="{{ url_for('mot_de_passe') }}">Mot de passe</a>
+    <a href="{{ url_for('logout') }}">Deconnexion</a>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<p class="message">{{ m }}</p>{% endfor %}
+  {% endwith %}
+  {% block contenu %}{% endblock %}
+</main>
+</body>
+</html>

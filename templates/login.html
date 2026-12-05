@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>Connexion</h2>
+<form method="post" class="form">
+  <label>Identifiant (administrateur, ou numero / email pour un etudiant)</label>
+  <input type="text" name="utilisateur" required>
+  <label>Mot de passe</label>
+  <input type="password" name="mot_de_passe" required>
+  <button type="submit">Se connecter</button>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>Liste des etudiants ({{ etudiants|length }})</h2>
+<table>
+  <tr><th>Numero</th><th>Nom</th><th>Prenom</th><th>Email</th><th>Filiere</th><th>Niveau</th><th>Actions</th></tr>
+  {% for e in etudiants %}
+  <tr>
+    <td>{{ e['numero'] }}</td><td>{{ e['nom'] }}</td><td>{{ e['prenom'] }}</td>
+    <td>{{ e['email'] }}</td><td>{{ e['filiere'] }}</td><td>{{ e['niveau'] }}</td>
+    <td>
+      <a href="{{ url_for('modifier', numero=e['numero']) }}">Modifier</a>
+      <form method="post" action="{{ url_for('supprimer', numero=e['numero']) }}" style="display:inline"
+            onsubmit="return confirm('Supprimer cet etudiant ?');">
+        <button type="submit" class="danger">Supprimer</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">Aucun etudiant pour le moment.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
