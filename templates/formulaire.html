@@ -1,20 +1,30 @@
 {% extends 'base.html' %}
+{% block titre %}{{ 'Modifier un etudiant' if etudiant else 'Ajouter un etudiant' }}{% endblock %}
 {% block contenu %}
-<h2>{{ 'Modifier' if etudiant else 'Ajouter' }} un etudiant</h2>
+<div class="entete">
+  <div><h2>{{ 'Modifier un etudiant' if etudiant else 'Nouvel etudiant' }}</h2>
+  <p>{{ 'Le numero ne peut pas etre modifie.' if etudiant else 'Son compte est cree automatiquement : mot de passe initial = son numero.' }}</p></div>
+</div>
 <form method="post" class="form">
-  <label>Numero</label>
-  <input type="text" name="numero" value="{{ etudiant['numero'] if etudiant else '' }}" {{ 'readonly' if etudiant else 'required' }}>
-  <label>Nom</label>
-  <input type="text" name="nom" value="{{ etudiant['nom'] if etudiant else '' }}" required>
-  <label>Prenom</label>
-  <input type="text" name="prenom" value="{{ etudiant['prenom'] if etudiant else '' }}" required>
-  <label>Email</label>
-  <input type="email" name="email" value="{{ etudiant['email'] if etudiant else '' }}" required>
-  <label>Filiere</label>
-  <input type="text" name="filiere" value="{{ etudiant['filiere'] if etudiant else '' }}" required>
-  <label>Niveau</label>
-  <input type="text" name="niveau" value="{{ etudiant['niveau'] if etudiant else '' }}" required>
-  <button type="submit">Enregistrer</button>
-  <a href="{{ url_for('liste') }}">Annuler</a>
+  <div class="grille-form">
+    <div class="champ"><label for="numero">Numero</label>
+      <input id="numero" type="text" name="numero" value="{{ etudiant['numero'] if etudiant else '' }}" {{ 'readonly' if etudiant else 'required' }}></div>
+    <div class="champ"><label for="email">Email</label>
+      <input id="email" type="email" name="email" value="{{ etudiant['email'] if etudiant else '' }}" required></div>
+    <div class="champ"><label for="nom">Nom</label>
+      <input id="nom" type="text" name="nom" value="{{ etudiant['nom'] if etudiant else '' }}" required></div>
+    <div class="champ"><label for="prenom">Prenom</label>
+      <input id="prenom" type="text" name="prenom" value="{{ etudiant['prenom'] if etudiant else '' }}" required></div>
+    <div class="champ"><label for="filiere">Filiere</label>
+      <input id="filiere" type="text" name="filiere" list="filieres" value="{{ etudiant['filiere'] if etudiant else '' }}" required>
+      <datalist id="filieres"><option value="Informatique"><option value="Gestion"><option value="Electronique"><option value="Mecanique"><option value="Genie civil"></datalist></div>
+    <div class="champ"><label for="niveau">Niveau</label>
+      <input id="niveau" type="text" name="niveau" list="niveaux" value="{{ etudiant['niveau'] if etudiant else '' }}" required>
+      <datalist id="niveaux"><option value="L1"><option value="L2"><option value="L3"><option value="M1"><option value="M2"></datalist></div>
+  </div>
+  <div class="form-actions">
+    <button type="submit">Enregistrer</button>
+    <a class="btn secondaire" href="{{ url_for('liste') }}">Annuler</a>
+  </div>
 </form>
 {% endblock %}
