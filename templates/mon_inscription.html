@@ -1,14 +1,19 @@
 {% extends 'base.html' %}
+{% block titre %}Mon inscription{% endblock %}
 {% block contenu %}
-<h2>Mon inscription</h2>
-<table class="fiche">
-  <tr><th>Numero</th><td>{{ etu['numero'] }}</td></tr>
-  <tr><th>Nom</th><td>{{ etu['nom'] }}</td></tr>
-  <tr><th>Prenom</th><td>{{ etu['prenom'] }}</td></tr>
-  <tr><th>Email</th><td>{{ etu['email'] }}</td></tr>
-  <tr><th>Filiere</th><td>{{ etu['filiere'] }}</td></tr>
-  <tr><th>Niveau</th><td>{{ etu['niveau'] }}</td></tr>
-  <tr><th>Date d'inscription</th><td>{{ etu['date_inscription'] }}</td></tr>
-  <tr><th>Statut</th><td><span class="statut">{{ etu['statut'] }}</span></td></tr>
-</table>
+<div class="carte-bloc" style="max-width:680px">
+  <div class="fiche-tete">
+    <span class="avatar gros">{{ etu['prenom'][:1]|upper }}{{ etu['nom'][:1]|upper }}</span>
+    <div><h2>{{ etu['prenom'] }} {{ etu['nom'] }}</h2>
+      <p><span class="badge">{{ etu['statut'] }}</span></p></div>
+  </div>
+  <div class="infos">
+    <div class="info"><small>Numero d'etudiant</small><span>{{ etu['numero'] }}</span></div>
+    <div class="info"><small>Email</small><span>{{ etu['email'] }}</span></div>
+    <div class="info"><small>Filiere</small><span>{{ etu['filiere'] }}</span></div>
+    <div class="info"><small>Niveau d'etudes</small><span>{{ etu['niveau'] }}</span></div>
+    <div class="info"><small>Date d'inscription</small><span>{{ etu['date_inscription'] }}</span></div>
+    <div class="info"><small>Statut</small><span>{{ etu['statut'] }}</span></div>
+  </div>
+</div>
 {% endblock %}
