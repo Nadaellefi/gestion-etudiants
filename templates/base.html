@@ -3,32 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestion des etudiants</title>
+<title>EduGest - Gestion des etudiants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header>
-  <h1>Gestion des etudiants</h1>
-  {% if session.get('role') == 'admin' %}
-  <nav>
-    <a href="{{ url_for('liste') }}">Liste</a>
-    <a href="{{ url_for('ajouter') }}">Ajouter</a>
-    <a href="{{ url_for('statistiques') }}">Statistiques</a>
-    <a href="{{ url_for('logout') }}">Deconnexion</a>
-  </nav>
-  {% elif session.get('role') == 'etudiant' %}
-  <nav>
-    <a href="{{ url_for('mon_inscription') }}">Mon inscription</a>
-    <a href="{{ url_for('mot_de_passe') }}">Mot de passe</a>
-    <a href="{{ url_for('logout') }}">Deconnexion</a>
-  </nav>
-  {% endif %}
-</header>
-<main>
-  {% with messages = get_flashed_messages() %}
-    {% for m in messages %}<p class="message">{{ m }}</p>{% endfor %}
-  {% endwith %}
-  {% block contenu %}{% endblock %}
-</main>
+{% set logo %}
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+  <rect width="40" height="40" rx="10" fill="#0f9d8a"/>
+  <path d="M20 9 4 17l16 8 16-8z" fill="#fff"/>
+  <path d="M11 21v6c0 2 4 5 9 5s9-3 9-5v-6l-9 4.5z" fill="#fff" opacity=".85"/>
+  <path d="M34 18v9" stroke="#f2b134" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="34" cy="29" r="2.2" fill="#f2b134"/>
+</svg>
+{% endset %}
+
+{% set role = session.get('role') %}
+{% if role %}
+{% set ep = request.endpoint %}
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('accueil') }}">
+      {{ logo }}
+      <div><div class="brand-name">EduGest</div><div class="brand-sub">Gestion des etudiants</div></div>
+    </a>
+    <nav class="menu">
+      {% if role == 'admin' %}
+      <a href="{{ url_for('liste') }}" class="{{ 'actif' if ep in ('liste','modifier') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Etudiants</span></a>
+      <a href="{{ url_for('ajouter') }}" class="{{ 'actif' if ep == 'ajouter' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span>Ajouter</span></a>
+      <a href="{{ url_for('statistiques') }}" class="{{ 'actif' if ep == 'statistiques' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>Statistiques</span></a>
+      {% else %}
+      <a href="{{ url_for('mon_inscription') }}" class="{{ 'actif' if ep == 'mon_inscription' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg><span>Mon inscription</span></a>
+      <a href="{{ url_for('mot_de_passe') }}" class="{{ 'actif' if ep == 'mot_de_passe' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Mot de passe</span></a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-bas">
+      <a href="{{ url_for('logout') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Deconnexion</span></a>
+    </div>
+  </aside>
+  <div class="contenu-zone">
+    <div class="topbar">
+      <h1>{% block titre %}{% endblock %}</h1>
+      <div class="profil">
+        <span class="avatar">{{ 'A' if role == 'admin' else (session.get('numero','E')[:1]|upper) }}</span>
+        <div>{{ 'Administrateur' if role == 'admin' else session.get('numero') }}<span class="role">{{ 'Acces complet' if role == 'admin' else 'Espace etudiant' }}</span></div>
+      </div>
+    </div>
+    <main>
+      {% with messages = get_flashed_messages() %}
+        {% for m in messages %}
+        {% set err = ('incorrect' in m or 'existe' in m or 'identiques' in m or 'doit contenir' in m) %}
+        <p class="message {{ 'erreur' if err }}">{{ m }}</p>
+        {% endfor %}
+      {% endwith %}
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+<div class="auth-wrap">
+  <div class="auth">
+    <div class="auth-gauche">
+      {{ logo }}
+      <h2>EduGest</h2>
+      <p>Consultez et gerez les inscriptions de votre etablissement, ou accedez a votre dossier d'etudiant.</p>
+    </div>
+    <div class="auth-droite">
+      {% with messages = get_flashed_messages() %}
+        {% for m in messages %}<p class="message erreur">{{ m }}</p>{% endfor %}
+      {% endwith %}
+      {% block contenu_connexion %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endif %}
 </body>
 </html>
