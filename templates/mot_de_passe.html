@@ -1,14 +1,17 @@
 {% extends 'base.html' %}
+{% block titre %}Mot de passe{% endblock %}
 {% block contenu %}
-<h2>Changer mon mot de passe</h2>
-<form method="post" class="form">
-  <label>Ancien mot de passe</label>
-  <input type="password" name="ancien" required>
-  <label>Nouveau mot de passe (6 caracteres minimum)</label>
-  <input type="password" name="nouveau" required>
-  <label>Confirmer le nouveau mot de passe</label>
-  <input type="password" name="confirmation" required>
-  <button type="submit">Enregistrer</button>
-  <a href="{{ url_for('mon_inscription') }}">Annuler</a>
+<div class="entete"><div><h2>Changer mon mot de passe</h2><p>6 caracteres minimum.</p></div></div>
+<form method="post" class="form" style="max-width:460px">
+  <label for="a">Ancien mot de passe</label>
+  <input id="a" type="password" name="ancien" required>
+  <label for="n">Nouveau mot de passe</label>
+  <input id="n" type="password" name="nouveau" required>
+  <label for="c">Confirmer le nouveau mot de passe</label>
+  <input id="c" type="password" name="confirmation" required>
+  <div class="form-actions">
+    <button type="submit">Enregistrer</button>
+    <a class="btn secondaire" href="{{ url_for('mon_inscription') }}">Annuler</a>
+  </div>
 </form>
 {% endblock %}
