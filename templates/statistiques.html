@@ -1,37 +1,32 @@
 {% extends 'base.html' %}
+{% block titre %}Statistiques{% endblock %}
 {% block contenu %}
-<h2>Statistiques</h2>
+<div class="entete"><div><h2>Statistiques</h2><p>Vue d'ensemble des inscriptions</p></div></div>
 
-<div class="carte">
-  <p class="grand-nombre">{{ total }}</p>
-  <p>etudiant(s) au total</p>
+<div class="kpis">
+  <div class="kpi"><div class="valeur">{{ total }}</div><div class="titre">Etudiants inscrits</div></div>
+  <div class="kpi"><div class="valeur">{{ par_filiere|length }}</div><div class="titre">Filieres</div></div>
+  <div class="kpi"><div class="valeur">{{ par_niveau|length }}</div><div class="titre">Niveaux</div></div>
 </div>
 
-<h3>Repartition par filiere</h3>
-<table>
-  <tr><th>Filiere</th><th>Nombre</th><th>Part</th></tr>
-  {% for f in par_filiere %}
-  <tr>
-    <td>{{ f['filiere'] }}</td>
-    <td>{{ f['nb'] }}</td>
-    <td class="cellule-barre"><div class="barre" style="width: {{ (f['nb'] / total * 100) | round | int }}%"></div></td>
-  </tr>
-  {% else %}
-  <tr><td colspan="3">Aucune donnee.</td></tr>
-  {% endfor %}
-</table>
-
-<h3>Repartition par niveau</h3>
-<table>
-  <tr><th>Niveau</th><th>Nombre</th><th>Part</th></tr>
-  {% for n in par_niveau %}
-  <tr>
-    <td>{{ n['niveau'] }}</td>
-    <td>{{ n['nb'] }}</td>
-    <td class="cellule-barre"><div class="barre" style="width: {{ (n['nb'] / total * 100) | round | int }}%"></div></td>
-  </tr>
-  {% else %}
-  <tr><td colspan="3">Aucune donnee.</td></tr>
-  {% endfor %}
-</table>
+<div class="deux-col">
+  <div class="carte-bloc">
+    <h3>Repartition par filiere</h3>
+    {% for f in par_filiere %}
+    <div class="ligne-stat">
+      <div class="tete"><span>{{ f['filiere'] }}</span><span>{{ f['nb'] }} ({{ (f['nb'] / total * 100) | round | int }}%)</span></div>
+      <div class="piste"><div class="remplissage" style="width: {{ (f['nb'] / total * 100) | round | int }}%"></div></div>
+    </div>
+    {% else %}<p class="vide">Aucune donnee.</p>{% endfor %}
+  </div>
+  <div class="carte-bloc">
+    <h3>Repartition par niveau</h3>
+    {% for n in par_niveau %}
+    <div class="ligne-stat">
+      <div class="tete"><span>{{ n['niveau'] }}</span><span>{{ n['nb'] }} ({{ (n['nb'] / total * 100) | round | int }}%)</span></div>
+      <div class="piste"><div class="remplissage or" style="width: {{ (n['nb'] / total * 100) | round | int }}%"></div></div>
+    </div>
+    {% else %}<p class="vide">Aucune donnee.</p>{% endfor %}
+  </div>
+</div>
 {% endblock %}
