@@ -1,22 +1,50 @@
 {% extends 'base.html' %}
+{% block titre %}Etudiants{% endblock %}
 {% block contenu %}
-<h2>Liste des etudiants ({{ etudiants|length }})</h2>
-<table>
-  <tr><th>Numero</th><th>Nom</th><th>Prenom</th><th>Email</th><th>Filiere</th><th>Niveau</th><th>Actions</th></tr>
+<div class="entete">
+  <div><h2>Liste des etudiants</h2><p>{{ etudiants|length }} etudiant(s) inscrit(s)</p></div>
+  <a class="btn" href="{{ url_for('ajouter') }}">+ Ajouter un etudiant</a>
+</div>
+
+<div class="outils">
+  <div class="recherche">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="search" id="recherche" placeholder="Rechercher un nom, numero, email, filiere..." aria-label="Rechercher">
+  </div>
+</div>
+
+<div class="table-wrap">
+<table id="tableau">
+  <thead><tr><th>Etudiant</th><th>Numero</th><th>Filiere</th><th>Niveau</th><th>Actions</th></tr></thead>
+  <tbody>
   {% for e in etudiants %}
   <tr>
-    <td>{{ e['numero'] }}</td><td>{{ e['nom'] }}</td><td>{{ e['prenom'] }}</td>
-    <td>{{ e['email'] }}</td><td>{{ e['filiere'] }}</td><td>{{ e['niveau'] }}</td>
-    <td>
-      <a href="{{ url_for('modifier', numero=e['numero']) }}">Modifier</a>
-      <form method="post" action="{{ url_for('supprimer', numero=e['numero']) }}" style="display:inline"
+    <td><div class="personne"><span class="avatar">{{ e['prenom'][:1]|upper }}{{ e['nom'][:1]|upper }}</span>
+      <div><strong>{{ e['prenom'] }} {{ e['nom'] }}</strong><small>{{ e['email'] }}</small></div></div></td>
+    <td>{{ e['numero'] }}</td>
+    <td><span class="badge">{{ e['filiere'] }}</span></td>
+    <td><span class="badge niveau">{{ e['niveau'] }}</span></td>
+    <td><div class="actions">
+      <a class="btn petit" href="{{ url_for('modifier', numero=e['numero']) }}">Modifier</a>
+      <form method="post" action="{{ url_for('supprimer', numero=e['numero']) }}"
             onsubmit="return confirm('Supprimer cet etudiant ?');">
         <button type="submit" class="danger">Supprimer</button>
       </form>
-    </td>
+    </div></td>
   </tr>
   {% else %}
-  <tr><td colspan="7">Aucun etudiant pour le moment.</td></tr>
+  <tr><td colspan="5" class="vide">Aucun etudiant pour le moment. Cliquez sur « Ajouter un etudiant » pour commencer.</td></tr>
   {% endfor %}
+  </tbody>
 </table>
+</div>
+
+<script>
+document.getElementById('recherche').addEventListener('input', function () {
+  var q = this.value.toLowerCase();
+  document.querySelectorAll('#tableau tbody tr').forEach(function (tr) {
+    tr.style.display = tr.textContent.toLowerCase().indexOf(q) === -1 ? 'none' : '';
+  });
+});
+</script>
 {% endblock %}
