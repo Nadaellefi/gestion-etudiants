@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sqlite3
 from datetime import date
 from functools import wraps
@@ -8,21 +8,44 @@ from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "cle-secrete-de-test")
 
-# Sur Azure (Linux), /home est conserve apres redemarrage
-if os.environ.get("WEBSITE_SITE_NAME"):
-    DB_PATH = "/home/etudiants.db"
-else:
-    DB_PATH = "etudiants.db"
-
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+
+# Si DATABASE_URL existe (Render), on utilise PostgreSQL (donnees conservees).
+# Sinon (ordinateur local), on utilise un fichier SQLite.
+DATABASE_URL = os.environ.get("DATABASE_URL")
+USE_PG = bool(DATABASE_URL)
+DB_PATH = "etudiants.db"
+
+if USE_PG:
+    import psycopg
+    from psycopg.rows import dict_row
+    ERREURS_UNICITE = (psycopg.errors.UniqueViolation,)
+else:
+    ERREURS_UNICITE = (sqlite3.IntegrityError,)
+
+
+def connecter():
+    if USE_PG:
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def sql(requete):
+    # SQLite utilise ? et PostgreSQL utilise %s
+    return requete.replace('?', '%s') if USE_PG else requete
 
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
-        g.db.row_factory = sqlite3.Row
+        g.db = connecter()
     return g.db
+
+
+def executer(requete, params=()):
+    return get_db().execute(sql(requete), params)
 
 
 @app.teardown_appcontext
@@ -33,32 +56,27 @@ def close_db(exception):
 
 
 def init_db():
-    db = sqlite3.connect(DB_PATH)
-    db.execute('''CREATE TABLE IF NOT EXISTS etudiants (
+    conn = connecter()
+    conn.execute('''CREATE TABLE IF NOT EXISTS etudiants (
         numero TEXT PRIMARY KEY,
         nom TEXT NOT NULL,
         prenom TEXT NOT NULL,
         email TEXT NOT NULL,
         filiere TEXT NOT NULL,
-        niveau TEXT NOT NULL
+        niveau TEXT NOT NULL,
+        mot_de_passe TEXT,
+        date_inscription TEXT,
+        statut TEXT DEFAULT 'Inscrit'
     )''')
-    # Ajout des nouvelles colonnes si la table est ancienne
-    colonnes = [r[1] for r in db.execute('PRAGMA table_info(etudiants)')]
-    if 'mot_de_passe' not in colonnes:
-        db.execute('ALTER TABLE etudiants ADD COLUMN mot_de_passe TEXT')
-    if 'date_inscription' not in colonnes:
-        db.execute('ALTER TABLE etudiants ADD COLUMN date_inscription TEXT')
-    if 'statut' not in colonnes:
-        db.execute("ALTER TABLE etudiants ADD COLUMN statut TEXT DEFAULT 'Inscrit'")
-    # Compte pour les etudiants existants : mot de passe initial = numero
-    for r in db.execute('SELECT numero FROM etudiants WHERE mot_de_passe IS NULL').fetchall():
-        db.execute('UPDATE etudiants SET mot_de_passe=? WHERE numero=?',
-                   (generate_password_hash(r[0]), r[0]))
-    db.execute("UPDATE etudiants SET date_inscription=? WHERE date_inscription IS NULL",
-               (date.today().isoformat(),))
-    db.execute("UPDATE etudiants SET statut='Inscrit' WHERE statut IS NULL")
-    db.commit()
-    db.close()
+    if not USE_PG:
+        # Ancienne base locale : ajout des colonnes manquantes
+        colonnes = [r[1] for r in conn.execute('PRAGMA table_info(etudiants)')]
+        for nom, definition in (('mot_de_passe', 'TEXT'), ('date_inscription', 'TEXT'),
+                                ('statut', "TEXT DEFAULT 'Inscrit'")):
+            if nom not in colonnes:
+                conn.execute('ALTER TABLE etudiants ADD COLUMN %s %s' % (nom, definition))
+    conn.commit()
+    conn.close()
 
 
 init_db()
@@ -96,15 +114,12 @@ def login():
     if request.method == 'POST':
         user = request.form['utilisateur'].strip()
         mdp = request.form['mot_de_passe']
-        # 1. Administrateur
         if user == ADMIN_USER and mdp == ADMIN_PASSWORD:
             session.clear()
             session['role'] = 'admin'
             return redirect(url_for('liste'))
-        # 2. Etudiant (numero ou email)
-        etu = get_db().execute(
-            'SELECT * FROM etudiants WHERE numero=? OR lower(email)=lower(?)',
-            (user, user)).fetchone()
+        etu = executer('SELECT * FROM etudiants WHERE numero=? OR lower(email)=lower(?)',
+                       (user, user)).fetchone()
         if etu and etu['mot_de_passe'] and check_password_hash(etu['mot_de_passe'], mdp):
             session.clear()
             session['role'] = 'etudiant'
@@ -125,7 +140,7 @@ def logout():
 @app.route('/etudiants')
 @admin_required
 def liste():
-    etudiants = get_db().execute('SELECT * FROM etudiants ORDER BY nom, prenom').fetchall()
+    etudiants = executer('SELECT * FROM etudiants ORDER BY nom, prenom').fetchall()
     return render_template('liste.html', etudiants=etudiants)
 
 
@@ -135,16 +150,18 @@ def ajouter():
     if request.method == 'POST':
         numero, nom, prenom, email, filiere, niveau = [
             request.form[c].strip() for c in ('numero', 'nom', 'prenom', 'email', 'filiere', 'niveau')]
+        db = get_db()
         try:
-            get_db().execute(
+            executer(
                 'INSERT INTO etudiants (numero, nom, prenom, email, filiere, niveau, '
                 'mot_de_passe, date_inscription, statut) VALUES (?,?,?,?,?,?,?,?,?)',
                 (numero, nom, prenom, email, filiere, niveau,
                  generate_password_hash(numero), date.today().isoformat(), 'Inscrit'))
-            get_db().commit()
+            db.commit()
             flash('Etudiant ajoute. Mot de passe initial : son numero.')
             return redirect(url_for('liste'))
-        except sqlite3.IntegrityError:
+        except ERREURS_UNICITE:
+            db.rollback()
             flash('Ce numero existe deja.')
     return render_template('formulaire.html', etudiant=None)
 
@@ -153,13 +170,13 @@ def ajouter():
 @admin_required
 def modifier(numero):
     db = get_db()
-    etudiant = db.execute('SELECT * FROM etudiants WHERE numero=?', (numero,)).fetchone()
+    etudiant = executer('SELECT * FROM etudiants WHERE numero=?', (numero,)).fetchone()
     if etudiant is None:
         return redirect(url_for('liste'))
     if request.method == 'POST':
-        db.execute('UPDATE etudiants SET nom=?, prenom=?, email=?, filiere=?, niveau=? WHERE numero=?',
-                   (request.form['nom'].strip(), request.form['prenom'].strip(), request.form['email'].strip(),
-                    request.form['filiere'].strip(), request.form['niveau'].strip(), numero))
+        executer('UPDATE etudiants SET nom=?, prenom=?, email=?, filiere=?, niveau=? WHERE numero=?',
+                 (request.form['nom'].strip(), request.form['prenom'].strip(), request.form['email'].strip(),
+                  request.form['filiere'].strip(), request.form['niveau'].strip(), numero))
         db.commit()
         flash('Etudiant modifie.')
         return redirect(url_for('liste'))
@@ -169,9 +186,8 @@ def modifier(numero):
 @app.route('/etudiants/supprimer/<numero>', methods=['POST'])
 @admin_required
 def supprimer(numero):
-    db = get_db()
-    db.execute('DELETE FROM etudiants WHERE numero=?', (numero,))
-    db.commit()
+    executer('DELETE FROM etudiants WHERE numero=?', (numero,))
+    get_db().commit()
     flash('Etudiant supprime.')
     return redirect(url_for('liste'))
 
@@ -179,11 +195,10 @@ def supprimer(numero):
 @app.route('/statistiques')
 @admin_required
 def statistiques():
-    db = get_db()
-    total = db.execute('SELECT COUNT(*) FROM etudiants').fetchone()[0]
-    par_filiere = db.execute(
+    total = executer('SELECT COUNT(*) AS n FROM etudiants').fetchone()['n']
+    par_filiere = executer(
         'SELECT filiere, COUNT(*) AS nb FROM etudiants GROUP BY filiere ORDER BY nb DESC').fetchall()
-    par_niveau = db.execute(
+    par_niveau = executer(
         'SELECT niveau, COUNT(*) AS nb FROM etudiants GROUP BY niveau ORDER BY niveau').fetchall()
     return render_template('statistiques.html', total=total,
                            par_filiere=par_filiere, par_niveau=par_niveau)
@@ -195,8 +210,7 @@ def statistiques():
 @etudiant_required
 def mon_inscription():
     # L'identifiant vient de la session, jamais de l'URL
-    etu = get_db().execute('SELECT * FROM etudiants WHERE numero=?',
-                           (session['numero'],)).fetchone()
+    etu = executer('SELECT * FROM etudiants WHERE numero=?', (session['numero'],)).fetchone()
     if etu is None:
         session.clear()
         return redirect(url_for('login'))
@@ -207,7 +221,7 @@ def mon_inscription():
 @etudiant_required
 def mot_de_passe():
     db = get_db()
-    etu = db.execute('SELECT * FROM etudiants WHERE numero=?', (session['numero'],)).fetchone()
+    etu = executer('SELECT * FROM etudiants WHERE numero=?', (session['numero'],)).fetchone()
     if request.method == 'POST':
         ancien = request.form['ancien']
         nouveau = request.form['nouveau']
@@ -219,8 +233,8 @@ def mot_de_passe():
         elif nouveau != confirmation:
             flash('Les deux nouveaux mots de passe ne sont pas identiques.')
         else:
-            db.execute('UPDATE etudiants SET mot_de_passe=? WHERE numero=?',
-                       (generate_password_hash(nouveau), session['numero']))
+            executer('UPDATE etudiants SET mot_de_passe=? WHERE numero=?',
+                     (generate_password_hash(nouveau), session['numero']))
             db.commit()
             flash('Mot de passe modifie.')
             return redirect(url_for('mon_inscription'))
